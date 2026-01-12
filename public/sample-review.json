@@ -1,0 +1,263 @@
+{
+  "metadata": {
+    "baseBranch": "main",
+    "compareBranch": "feature/add-user-authentication",
+    "generatedAt": "2025-01-11T15:30:00Z",
+    "totalFiles": 4,
+    "summary": "This PR adds user authentication functionality including login/logout, session management, and protected routes. The implementation uses JWT tokens stored in HTTP-only cookies for security."
+  },
+  "mermaidDiagram": "graph TD\n    A[auth.ts] --> B[middleware.ts]\n    A --> C[routes/login.ts]\n    B --> D[routes/protected.ts]\n    C --> A\n    D --> B",
+  "files": [
+    {
+      "id": "file-1",
+      "path": "src/lib/auth.ts",
+      "status": "added",
+      "additions": 45,
+      "deletions": 0,
+      "hunks": [
+        {
+          "oldStart": 0,
+          "oldLines": 0,
+          "newStart": 1,
+          "newLines": 20,
+          "header": "@@ -0,0 +1,45 @@",
+          "lines": [
+            { "type": "add", "content": "import jwt from 'jsonwebtoken';", "newLineNumber": 1 },
+            { "type": "add", "content": "import bcrypt from 'bcrypt';", "newLineNumber": 2 },
+            { "type": "add", "content": "", "newLineNumber": 3 },
+            { "type": "add", "content": "const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';", "newLineNumber": 4 },
+            { "type": "add", "content": "const SALT_ROUNDS = 10;", "newLineNumber": 5 },
+            { "type": "add", "content": "", "newLineNumber": 6 },
+            { "type": "add", "content": "export interface User {", "newLineNumber": 7 },
+            { "type": "add", "content": "  id: string;", "newLineNumber": 8 },
+            { "type": "add", "content": "  email: string;", "newLineNumber": 9 },
+            { "type": "add", "content": "  passwordHash: string;", "newLineNumber": 10 },
+            { "type": "add", "content": "}", "newLineNumber": 11 },
+            { "type": "add", "content": "", "newLineNumber": 12 },
+            { "type": "add", "content": "export async function hashPassword(password: string): Promise<string> {", "newLineNumber": 13 },
+            { "type": "add", "content": "  return bcrypt.hash(password, SALT_ROUNDS);", "newLineNumber": 14 },
+            { "type": "add", "content": "}", "newLineNumber": 15 },
+            { "type": "add", "content": "", "newLineNumber": 16 },
+            { "type": "add", "content": "export async function verifyPassword(password: string, hash: string): Promise<boolean> {", "newLineNumber": 17 },
+            { "type": "add", "content": "  return bcrypt.compare(password, hash);", "newLineNumber": 18 },
+            { "type": "add", "content": "}", "newLineNumber": 19 },
+            { "type": "add", "content": "", "newLineNumber": 20 }
+          ]
+        },
+        {
+          "oldStart": 0,
+          "oldLines": 0,
+          "newStart": 21,
+          "newLines": 25,
+          "header": "@@ -20,0 +21,25 @@",
+          "lines": [
+            { "type": "add", "content": "export function generateToken(user: User): string {", "newLineNumber": 21 },
+            { "type": "add", "content": "  return jwt.sign(", "newLineNumber": 22 },
+            { "type": "add", "content": "    { userId: user.id, email: user.email },", "newLineNumber": 23 },
+            { "type": "add", "content": "    JWT_SECRET,", "newLineNumber": 24 },
+            { "type": "add", "content": "    { expiresIn: '24h' }", "newLineNumber": 25 },
+            { "type": "add", "content": "  );", "newLineNumber": 26 },
+            { "type": "add", "content": "}", "newLineNumber": 27 },
+            { "type": "add", "content": "", "newLineNumber": 28 },
+            { "type": "add", "content": "export function verifyToken(token: string): { userId: string; email: string } | null {", "newLineNumber": 29 },
+            { "type": "add", "content": "  try {", "newLineNumber": 30 },
+            { "type": "add", "content": "    return jwt.verify(token, JWT_SECRET) as { userId: string; email: string };", "newLineNumber": 31 },
+            { "type": "add", "content": "  } catch {", "newLineNumber": 32 },
+            { "type": "add", "content": "    return null;", "newLineNumber": 33 },
+            { "type": "add", "content": "  }", "newLineNumber": 34 },
+            { "type": "add", "content": "}", "newLineNumber": 35 }
+          ]
+        }
+      ],
+      "oldContent": "",
+      "newContent": "import jwt from 'jsonwebtoken';\nimport bcrypt from 'bcrypt';\n\nconst JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';\nconst SALT_ROUNDS = 10;\n\nexport interface User {\n  id: string;\n  email: string;\n  passwordHash: string;\n}\n\nexport async function hashPassword(password: string): Promise<string> {\n  return bcrypt.hash(password, SALT_ROUNDS);\n}\n\nexport async function verifyPassword(password: string, hash: string): Promise<boolean> {\n  return bcrypt.compare(password, hash);\n}\n\nexport function generateToken(user: User): string {\n  return jwt.sign(\n    { userId: user.id, email: user.email },\n    JWT_SECRET,\n    { expiresIn: '24h' }\n  );\n}\n\nexport function verifyToken(token: string): { userId: string; email: string } | null {\n  try {\n    return jwt.verify(token, JWT_SECRET) as { userId: string; email: string };\n  } catch {\n    return null;\n  }\n}",
+      "llmExplanation": {
+        "summary": "Core authentication utilities for JWT token management and password hashing",
+        "details": "This file implements the foundational authentication logic:\n\n1. **Password Hashing**: Uses bcrypt with 10 salt rounds for secure password storage\n2. **JWT Token Generation**: Creates signed tokens with user ID and email, expiring in 24 hours\n3. **Token Verification**: Safely verifies and decodes JWT tokens\n\nThe implementation follows security best practices by using industry-standard libraries (bcrypt, jsonwebtoken).",
+        "reviewTips": [
+          "Verify JWT_SECRET is properly set in production environment",
+          "Consider if 24h token expiration is appropriate for your security requirements",
+          "The User interface should match your database schema"
+        ],
+        "riskLevel": "high",
+        "mermaidNodeId": "A"
+      }
+    },
+    {
+      "id": "file-2",
+      "path": "src/middleware/auth.ts",
+      "status": "added",
+      "additions": 28,
+      "deletions": 0,
+      "hunks": [
+        {
+          "oldStart": 0,
+          "oldLines": 0,
+          "newStart": 1,
+          "newLines": 28,
+          "header": "@@ -0,0 +1,28 @@",
+          "lines": [
+            { "type": "add", "content": "import { Request, Response, NextFunction } from 'express';", "newLineNumber": 1 },
+            { "type": "add", "content": "import { verifyToken } from '../lib/auth';", "newLineNumber": 2 },
+            { "type": "add", "content": "", "newLineNumber": 3 },
+            { "type": "add", "content": "export interface AuthenticatedRequest extends Request {", "newLineNumber": 4 },
+            { "type": "add", "content": "  user?: { userId: string; email: string };", "newLineNumber": 5 },
+            { "type": "add", "content": "}", "newLineNumber": 6 },
+            { "type": "add", "content": "", "newLineNumber": 7 },
+            { "type": "add", "content": "export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction) {", "newLineNumber": 8 },
+            { "type": "add", "content": "  const token = req.cookies?.authToken;", "newLineNumber": 9 },
+            { "type": "add", "content": "", "newLineNumber": 10 },
+            { "type": "add", "content": "  if (!token) {", "newLineNumber": 11 },
+            { "type": "add", "content": "    return res.status(401).json({ error: 'Authentication required' });", "newLineNumber": 12 },
+            { "type": "add", "content": "  }", "newLineNumber": 13 },
+            { "type": "add", "content": "", "newLineNumber": 14 },
+            { "type": "add", "content": "  const decoded = verifyToken(token);", "newLineNumber": 15 },
+            { "type": "add", "content": "  if (!decoded) {", "newLineNumber": 16 },
+            { "type": "add", "content": "    return res.status(401).json({ error: 'Invalid or expired token' });", "newLineNumber": 17 },
+            { "type": "add", "content": "  }", "newLineNumber": 18 },
+            { "type": "add", "content": "", "newLineNumber": 19 },
+            { "type": "add", "content": "  req.user = decoded;", "newLineNumber": 20 },
+            { "type": "add", "content": "  next();", "newLineNumber": 21 },
+            { "type": "add", "content": "}", "newLineNumber": 22 }
+          ]
+        }
+      ],
+      "oldContent": "",
+      "newContent": "import { Request, Response, NextFunction } from 'express';\nimport { verifyToken } from '../lib/auth';\n\nexport interface AuthenticatedRequest extends Request {\n  user?: { userId: string; email: string };\n}\n\nexport function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction) {\n  const token = req.cookies?.authToken;\n\n  if (!token) {\n    return res.status(401).json({ error: 'Authentication required' });\n  }\n\n  const decoded = verifyToken(token);\n  if (!decoded) {\n    return res.status(401).json({ error: 'Invalid or expired token' });\n  }\n\n  req.user = decoded;\n  next();\n}",
+      "llmExplanation": {
+        "summary": "Express middleware for protecting routes that require authentication",
+        "details": "This middleware:\n\n1. Extracts the JWT token from HTTP-only cookies\n2. Verifies the token using the auth library\n3. Attaches decoded user info to the request object\n4. Returns 401 errors for missing or invalid tokens\n\nThe `AuthenticatedRequest` interface extends Express Request to include the decoded user data.",
+        "reviewTips": [
+          "Ensure cookie-parser middleware is configured in Express",
+          "Consider adding rate limiting to prevent brute force attacks",
+          "The error messages are intentionally generic to avoid information leakage"
+        ],
+        "riskLevel": "medium",
+        "mermaidNodeId": "B"
+      }
+    },
+    {
+      "id": "file-3",
+      "path": "src/routes/login.ts",
+      "status": "added",
+      "additions": 42,
+      "deletions": 0,
+      "hunks": [
+        {
+          "oldStart": 0,
+          "oldLines": 0,
+          "newStart": 1,
+          "newLines": 42,
+          "header": "@@ -0,0 +1,42 @@",
+          "lines": [
+            { "type": "add", "content": "import { Router, Request, Response } from 'express';", "newLineNumber": 1 },
+            { "type": "add", "content": "import { verifyPassword, generateToken } from '../lib/auth';", "newLineNumber": 2 },
+            { "type": "add", "content": "import { getUserByEmail } from '../db/users';", "newLineNumber": 3 },
+            { "type": "add", "content": "", "newLineNumber": 4 },
+            { "type": "add", "content": "const router = Router();", "newLineNumber": 5 },
+            { "type": "add", "content": "", "newLineNumber": 6 },
+            { "type": "add", "content": "router.post('/login', async (req: Request, res: Response) => {", "newLineNumber": 7 },
+            { "type": "add", "content": "  const { email, password } = req.body;", "newLineNumber": 8 },
+            { "type": "add", "content": "", "newLineNumber": 9 },
+            { "type": "add", "content": "  if (!email || !password) {", "newLineNumber": 10 },
+            { "type": "add", "content": "    return res.status(400).json({ error: 'Email and password required' });", "newLineNumber": 11 },
+            { "type": "add", "content": "  }", "newLineNumber": 12 },
+            { "type": "add", "content": "", "newLineNumber": 13 },
+            { "type": "add", "content": "  const user = await getUserByEmail(email);", "newLineNumber": 14 },
+            { "type": "add", "content": "  if (!user) {", "newLineNumber": 15 },
+            { "type": "add", "content": "    return res.status(401).json({ error: 'Invalid credentials' });", "newLineNumber": 16 },
+            { "type": "add", "content": "  }", "newLineNumber": 17 },
+            { "type": "add", "content": "", "newLineNumber": 18 },
+            { "type": "add", "content": "  const isValid = await verifyPassword(password, user.passwordHash);", "newLineNumber": 19 },
+            { "type": "add", "content": "  if (!isValid) {", "newLineNumber": 20 },
+            { "type": "add", "content": "    return res.status(401).json({ error: 'Invalid credentials' });", "newLineNumber": 21 },
+            { "type": "add", "content": "  }", "newLineNumber": 22 },
+            { "type": "add", "content": "", "newLineNumber": 23 },
+            { "type": "add", "content": "  const token = generateToken(user);", "newLineNumber": 24 },
+            { "type": "add", "content": "", "newLineNumber": 25 },
+            { "type": "add", "content": "  res.cookie('authToken', token, {", "newLineNumber": 26 },
+            { "type": "add", "content": "    httpOnly: true,", "newLineNumber": 27 },
+            { "type": "add", "content": "    secure: process.env.NODE_ENV === 'production',", "newLineNumber": 28 },
+            { "type": "add", "content": "    sameSite: 'strict',", "newLineNumber": 29 },
+            { "type": "add", "content": "    maxAge: 24 * 60 * 60 * 1000", "newLineNumber": 30 },
+            { "type": "add", "content": "  });", "newLineNumber": 31 },
+            { "type": "add", "content": "", "newLineNumber": 32 },
+            { "type": "add", "content": "  res.json({ success: true, user: { id: user.id, email: user.email } });", "newLineNumber": 33 },
+            { "type": "add", "content": "});", "newLineNumber": 34 },
+            { "type": "add", "content": "", "newLineNumber": 35 },
+            { "type": "add", "content": "router.post('/logout', (req: Request, res: Response) => {", "newLineNumber": 36 },
+            { "type": "add", "content": "  res.clearCookie('authToken');", "newLineNumber": 37 },
+            { "type": "add", "content": "  res.json({ success: true });", "newLineNumber": 38 },
+            { "type": "add", "content": "});", "newLineNumber": 39 },
+            { "type": "add", "content": "", "newLineNumber": 40 },
+            { "type": "add", "content": "export default router;", "newLineNumber": 41 }
+          ]
+        }
+      ],
+      "oldContent": "",
+      "newContent": "import { Router, Request, Response } from 'express';\nimport { verifyPassword, generateToken } from '../lib/auth';\nimport { getUserByEmail } from '../db/users';\n\nconst router = Router();\n\nrouter.post('/login', async (req: Request, res: Response) => {\n  const { email, password } = req.body;\n\n  if (!email || !password) {\n    return res.status(400).json({ error: 'Email and password required' });\n  }\n\n  const user = await getUserByEmail(email);\n  if (!user) {\n    return res.status(401).json({ error: 'Invalid credentials' });\n  }\n\n  const isValid = await verifyPassword(password, user.passwordHash);\n  if (!isValid) {\n    return res.status(401).json({ error: 'Invalid credentials' });\n  }\n\n  const token = generateToken(user);\n\n  res.cookie('authToken', token, {\n    httpOnly: true,\n    secure: process.env.NODE_ENV === 'production',\n    sameSite: 'strict',\n    maxAge: 24 * 60 * 60 * 1000\n  });\n\n  res.json({ success: true, user: { id: user.id, email: user.email } });\n});\n\nrouter.post('/logout', (req: Request, res: Response) => {\n  res.clearCookie('authToken');\n  res.json({ success: true });\n});\n\nexport default router;",
+      "llmExplanation": {
+        "summary": "Login and logout route handlers with secure cookie management",
+        "details": "Implements two endpoints:\n\n**POST /login**\n- Validates email/password input\n- Looks up user in database\n- Verifies password using bcrypt\n- Sets HTTP-only cookie with JWT token\n- Cookie has `secure` flag in production and `sameSite: strict`\n\n**POST /logout**\n- Simply clears the auth cookie\n\nThe implementation uses generic error messages ('Invalid credentials') to prevent user enumeration attacks.",
+        "reviewTips": [
+          "Consider adding login attempt rate limiting",
+          "Verify getUserByEmail handles SQL injection (parameterized queries)",
+          "The password is never logged or returned in responses - good practice"
+        ],
+        "riskLevel": "high",
+        "mermaidNodeId": "C"
+      }
+    },
+    {
+      "id": "file-4",
+      "path": "src/routes/protected.ts",
+      "status": "modified",
+      "additions": 12,
+      "deletions": 3,
+      "hunks": [
+        {
+          "oldStart": 1,
+          "oldLines": 8,
+          "newStart": 1,
+          "newLines": 17,
+          "header": "@@ -1,8 +1,17 @@",
+          "lines": [
+            { "type": "context", "content": "import { Router } from 'express';", "oldLineNumber": 1, "newLineNumber": 1 },
+            { "type": "delete", "content": "import { Request, Response } from 'express';", "oldLineNumber": 2 },
+            { "type": "add", "content": "import { Response } from 'express';", "newLineNumber": 2 },
+            { "type": "add", "content": "import { requireAuth, AuthenticatedRequest } from '../middleware/auth';", "newLineNumber": 3 },
+            { "type": "context", "content": "", "oldLineNumber": 3, "newLineNumber": 4 },
+            { "type": "context", "content": "const router = Router();", "oldLineNumber": 4, "newLineNumber": 5 },
+            { "type": "context", "content": "", "oldLineNumber": 5, "newLineNumber": 6 },
+            { "type": "delete", "content": "router.get('/dashboard', (req: Request, res: Response) => {", "oldLineNumber": 6 },
+            { "type": "delete", "content": "  res.json({ message: 'Welcome to dashboard' });", "oldLineNumber": 7 },
+            { "type": "add", "content": "router.get('/dashboard', requireAuth, (req: AuthenticatedRequest, res: Response) => {", "newLineNumber": 7 },
+            { "type": "add", "content": "  res.json({", "newLineNumber": 8 },
+            { "type": "add", "content": "    message: 'Welcome to dashboard',", "newLineNumber": 9 },
+            { "type": "add", "content": "    user: req.user", "newLineNumber": 10 },
+            { "type": "add", "content": "  });", "newLineNumber": 11 },
+            { "type": "context", "content": "});", "oldLineNumber": 8, "newLineNumber": 12 }
+          ]
+        }
+      ],
+      "oldContent": "import { Router } from 'express';\nimport { Request, Response } from 'express';\n\nconst router = Router();\n\nrouter.get('/dashboard', (req: Request, res: Response) => {\n  res.json({ message: 'Welcome to dashboard' });\n});",
+      "newContent": "import { Router } from 'express';\nimport { Response } from 'express';\nimport { requireAuth, AuthenticatedRequest } from '../middleware/auth';\n\nconst router = Router();\n\nrouter.get('/dashboard', requireAuth, (req: AuthenticatedRequest, res: Response) => {\n  res.json({\n    message: 'Welcome to dashboard',\n    user: req.user\n  });\n});",
+      "llmExplanation": {
+        "summary": "Updated dashboard route to require authentication",
+        "details": "This file was modified to:\n\n1. Import the `requireAuth` middleware and `AuthenticatedRequest` type\n2. Add the middleware to the dashboard route\n3. Include the authenticated user info in the response\n\nThe route now properly protects the dashboard endpoint and provides user context to the handler.",
+        "reviewTips": [
+          "Verify all protected routes use the requireAuth middleware",
+          "Consider if user data in response should be filtered for sensitive fields",
+          "Test that unauthenticated requests return 401"
+        ],
+        "riskLevel": "low",
+        "mermaidNodeId": "D"
+      }
+    }
+  ],
+  "reviewGuidance": {
+    "suggestedOrder": ["file-1", "file-2", "file-3", "file-4"],
+    "criticalFiles": ["file-1", "file-3"],
+    "overallStrategy": "## Review Strategy\n\nThis PR implements user authentication. Review in the suggested order:\n\n1. **Start with auth.ts** - This is the foundation. Verify crypto settings are secure.\n2. **Review middleware** - Ensure proper error handling and token extraction.\n3. **Check login route** - Critical security surface. Look for injection vulnerabilities.\n4. **Finally protected routes** - Verify middleware is properly applied.\n\n### Key Security Concerns\n- JWT secret management\n- Password hashing strength\n- Cookie security flags\n- Input validation\n- Error message information leakage"
+  }
+}

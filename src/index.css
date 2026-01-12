@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+@theme {
+  /* GitHub-inspired color palette */
+  --color-gh-bg: #0d1117;
+  --color-gh-bg-secondary: #161b22;
+  --color-gh-bg-tertiary: #21262d;
+  --color-gh-border: #30363d;
+  --color-gh-text: #e6edf3;
+  --color-gh-text-secondary: #8b949e;
+  --color-gh-accent: #58a6ff;
+  --color-gh-success: #3fb950;
+  --color-gh-danger: #f85149;
+  --color-gh-warning: #d29922;
+
+  /* Light theme colors */
+  --color-gh-light-bg: #ffffff;
+  --color-gh-light-bg-secondary: #f6f8fa;
+  --color-gh-light-bg-tertiary: #eaeef2;
+  --color-gh-light-border: #d0d7de;
+  --color-gh-light-text: #1f2328;
+  --color-gh-light-text-secondary: #656d76;
+
+  /* Diff colors */
+  --color-diff-add-bg: rgba(63, 185, 80, 0.15);
+  --color-diff-add-highlight: rgba(63, 185, 80, 0.4);
+  --color-diff-del-bg: rgba(248, 81, 73, 0.15);
+  --color-diff-del-highlight: rgba(248, 81, 73, 0.4);
+  --color-diff-add-bg-light: rgba(63, 185, 80, 0.2);
+  --color-diff-del-bg-light: rgba(248, 81, 73, 0.2);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Dark mode styles */
+.dark {
+  background-color: var(--color-gh-bg);
+  color: var(--color-gh-text);
+}
+
+/* Light mode styles */
+.light {
+  background-color: var(--color-gh-light-bg);
+  color: var(--color-gh-light-text);
+}
+
+/* Scrollbar styling for dark mode */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: var(--color-gh-bg-secondary);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: var(--color-gh-border);
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gh-text-secondary);
+}
+
+/* Code font */
+code, pre, .font-mono {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* ============================================
+   Prism.js GitHub Dark Theme
+   ============================================ */
+.dark .token.comment,
+.dark .token.prolog,
+.dark .token.doctype,
+.dark .token.cdata {
+  color: #8b949e;
+  font-style: italic;
+}
+
+.dark .token.punctuation {
+  color: #e6edf3;
+}
+
+.dark .token.property,
+.dark .token.tag,
+.dark .token.boolean,
+.dark .token.number,
+.dark .token.constant,
+.dark .token.symbol {
+  color: #79c0ff;
+}
+
+.dark .token.selector,
+.dark .token.attr-name,
+.dark .token.string,
+.dark .token.char,
+.dark .token.builtin {
+  color: #a5d6ff;
+}
+
+.dark .token.operator,
+.dark .token.entity,
+.dark .token.url,
+.dark .language-css .token.string,
+.dark .style .token.string {
+  color: #ff7b72;
+}
+
+.dark .token.atrule,
+.dark .token.attr-value,
+.dark .token.keyword {
+  color: #ff7b72;
+}
+
+.dark .token.function,
+.dark .token.class-name {
+  color: #d2a8ff;
+}
+
+.dark .token.regex,
+.dark .token.important,
+.dark .token.variable {
+  color: #ffa657;
+}
+
+.dark .token.important,
+.dark .token.bold {
+  font-weight: bold;
+}
+
+.dark .token.italic {
+  font-style: italic;
+}
+
+.dark .token.entity {
+  cursor: help;
+}
+
+/* TypeScript/Prisma specific tokens */
+.dark .token.type,
+.dark .token.type-class-name,
+.dark .token.class-name {
+  color: #7ee787;
+}
+
+.dark .token.decorator,
+.dark .token.annotation {
+  color: #d2a8ff;
+}
+
+.dark .token.namespace {
+  color: #ffa657;
+}
+
+.dark .token.module {
+  color: #ff7b72;
+}
+
+/* ============================================
+   Prism.js GitHub Light Theme
+   ============================================ */
+.light .token.comment,
+.light .token.prolog,
+.light .token.doctype,
+.light .token.cdata {
+  color: #6e7781;
+  font-style: italic;
+}
+
+.light .token.punctuation {
+  color: #24292f;
+}
+
+.light .token.property,
+.light .token.tag,
+.light .token.boolean,
+.light .token.number,
+.light .token.constant,
+.light .token.symbol {
+  color: #0550ae;
+}
+
+.light .token.selector,
+.light .token.attr-name,
+.light .token.string,
+.light .token.char,
+.light .token.builtin {
+  color: #0a3069;
+}
+
+.light .token.operator,
+.light .token.entity,
+.light .token.url,
+.light .language-css .token.string,
+.light .style .token.string {
+  color: #cf222e;
+}
+
+.light .token.atrule,
+.light .token.attr-value,
+.light .token.keyword {
+  color: #cf222e;
+}
+
+.light .token.function,
+.light .token.class-name {
+  color: #8250df;
+}
+
+.light .token.regex,
+.light .token.important,
+.light .token.variable {
+  color: #953800;
+}
+
+.light .token.important,
+.light .token.bold {
+  font-weight: bold;
+}
+
+.light .token.italic {
+  font-style: italic;
+}
+
+/* TypeScript/Prisma specific tokens */
+.light .token.type,
+.light .token.type-class-name,
+.light .token.class-name {
+  color: #116329;
+}
+
+.light .token.decorator,
+.light .token.annotation {
+  color: #8250df;
+}
+
+.light .token.namespace {
+  color: #953800;
+}
+
+.light .token.module {
+  color: #cf222e;
+}
