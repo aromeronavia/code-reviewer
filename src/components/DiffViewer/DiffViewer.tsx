@@ -407,7 +407,18 @@ export function DiffViewer({ file }: DiffViewerProps) {
             <div className="text-sm">Make sure the file exists at the configured base path</div>
           </div>
         ) : sourceContent !== null ? (
-          <SourceViewer content={sourceContent} language={language} theme={theme} status={file.status} hunks={file.hunks} />
+          <>
+            {file.hunks.length > 0 && file.hunks.every(h => !h.lines || h.lines.length === 0) && (
+              <div className={`px-4 py-2 text-sm border-b ${
+                theme === 'dark'
+                  ? 'bg-[var(--color-gh-warning)]/10 border-[var(--color-gh-warning)]/30 text-[var(--color-gh-warning)]'
+                  : 'bg-yellow-50 border-yellow-200 text-yellow-700'
+              }`}>
+                Warning: Diff lines not parsed. Showing file with approximate change regions. Re-run /internal-review to get proper diff highlighting.
+              </div>
+            )}
+            <SourceViewer content={sourceContent} language={language} theme={theme} status={file.status} hunks={file.hunks} />
+          </>
         ) : (
           <div className={`p-8 text-center ${theme === 'dark' ? 'text-[var(--color-gh-text-secondary)]' : 'text-[var(--color-gh-light-text-secondary)]'}`}>
             {file.status === 'deleted' ? 'File deleted' : 'No content to display'}

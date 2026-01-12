@@ -21,7 +21,54 @@ Collect:
 2. The unified diff: `git diff <merge-base>..HEAD -- <file-path>`
 3. Addition/deletion counts: `git diff --numstat <merge-base>..HEAD -- <file-path>`
 
-### Step 4: Generate the Review JSON
+### Step 4: Parse the Unified Diff (CRITICAL)
+
+**You MUST parse the git diff output and populate the `lines` array for each hunk.**
+
+The unified diff format looks like:
+```
+@@ -97,11 +97,14 @@ optional context
+ context line (starts with space)
+-deleted line (starts with -)
++added line (starts with +)
+ another context line
+```
+
+**Parsing rules:**
+1. Lines starting with ` ` (space) are **context** - they exist in both old and new
+2. Lines starting with `-` are **deletions** - they only exist in old version
+3. Lines starting with `+` are **additions** - they only exist in new version
+4. Track line numbers: context/delete increment oldLineNumber, context/add increment newLineNumber
+
+**Example parsing:**
+```
+@@ -10,4 +10,5 @@
+ import React from 'react';    <- context, old:10, new:10
+-import { useState } from 'react';  <- delete, old:11, new:null
++import { useState, useEffect } from 'react';  <- add, old:null, new:11
++import { useCallback } from 'react';  <- add, old:null, new:12
+ const App = () => {    <- context, old:12, new:13
+```
+
+Becomes:
+```json
+{
+  "header": "@@ -10,4 +10,5 @@",
+  "oldStart": 10,
+  "oldLines": 4,
+  "newStart": 10,
+  "newLines": 5,
+  "lines": [
+    { "type": "context", "content": "import React from 'react';", "oldLineNumber": 10, "newLineNumber": 10 },
+    { "type": "delete", "content": "import { useState } from 'react';", "oldLineNumber": 11, "newLineNumber": null },
+    { "type": "add", "content": "import { useState, useEffect } from 'react';", "oldLineNumber": null, "newLineNumber": 11 },
+    { "type": "add", "content": "import { useCallback } from 'react';", "oldLineNumber": null, "newLineNumber": 12 },
+    { "type": "context", "content": "const App = () => {", "oldLineNumber": 12, "newLineNumber": 13 }
+  ]
+}
+```
+
+### Step 5: Generate the Review JSON
 
 Create a JSON file with this structure:
 
@@ -53,15 +100,13 @@ Create a JSON file with this structure:
           "lines": [
             {
               "type": "context" | "add" | "delete",
-              "content": "<line-content-without-prefix>",
+              "content": "<line-content-without-the-prefix-character>",
               "oldLineNumber": <number-or-null>,
               "newLineNumber": <number-or-null>
             }
           ]
         }
       ],
-      "oldContent": "<full-old-file-content>",
-      "newContent": "<full-new-file-content>",
       "llmExplanation": {
         "summary": "<one-line-summary>",
         "details": "<detailed-markdown-explanation>",
@@ -79,7 +124,7 @@ Create a JSON file with this structure:
 }
 ```
 
-### Step 5: Generate LLM Explanations
+### Step 6: Generate LLM Explanations
 
 For each file, analyze the diff and generate:
 
@@ -91,7 +136,7 @@ For each file, analyze the diff and generate:
    - `medium`: Business logic, API changes, database operations
    - `low`: UI changes, tests, documentation, configuration
 
-### Step 6: Generate Mermaid Diagram
+### Step 7: Generate Mermaid Diagram
 
 Create a Mermaid flowchart showing relationships between changed files:
 ```
@@ -100,7 +145,7 @@ graph TD
     A --> C[src/routes/login.ts]
 ```
 
-### Step 7: Save the Output
+### Step 8: Save the Output
 
 Save to: `.code-review/review-<timestamp>.json`
 
@@ -126,13 +171,17 @@ Files analyzed:
   [HIGH] src/routes/login.ts (+42 lines)
   [LOW] src/routes/protected.ts (+12 -3 lines)
 
-To review, import the JSON file into the code review web app.
+To open the review in browser, run:
+  code-review .code-review/review-2025-01-11T15-30-00.json
 ```
 
 ## Important Notes
 
+- **CRITICAL**: The `lines` array MUST be populated with parsed diff lines. Empty `lines` arrays will result in incorrect highlighting in the review app.
 - Generate unique UUIDs for each file ID
-- Parse the unified diff format carefully to extract hunks and lines
+- Parse the unified diff format carefully - each line's prefix (space, +, -) determines its type
+- Remove the prefix character from the content (the first character of each diff line)
+- Track line numbers correctly: deletions don't increment newLineNumber, additions don't increment oldLineNumber
 - Include enough context in explanations to be useful for reviewers
 - The mermaid diagram should help visualize the architecture impact
 - Risk levels should err on the side of caution (when in doubt, go higher)
